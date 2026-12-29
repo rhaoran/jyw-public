@@ -1,0 +1,23 @@
+import { http } from '@/http/http'
+
+/** IM 频道消息拉取 Response VO */
+export interface ImChannelMessagePullRespVO {
+  id: number // 编号
+  clientMessageId?: string // 客户端消息编号；接口不返回，由前端生成
+  channelId: number // 频道编号
+  materialId: number // 素材编号
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
+  content: string // 消息内容；payload JSON 快照
+  receiptStatus?: number // 当前用户回执 / 已读态；按会话读位置计算（已读 DONE，未读 PENDING），参见 ImMessageReceiptStatusEnum 枚举
+  sendTime: Date // 发送时间
+}
+
+/** 增量拉取频道消息 */
+export function pullChannelMessageList(params: { minId: number, size?: number }) {
+  return http.get<ImChannelMessagePullRespVO[]>('/im/channel/message/pull', params)
+}
+
+/** 标记频道消息已读 */
+export function readChannelMessages(channelId: number, messageId: number) {
+  return http.put<boolean>('/im/channel/message/read', undefined, { channelId, messageId })
+}

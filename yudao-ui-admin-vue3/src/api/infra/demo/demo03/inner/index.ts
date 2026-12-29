@@ -1,0 +1,102 @@
+import request from '@/config/axios'
+
+/** 学生分页 Request VO */
+export interface Demo03StudentInnerPageReqVO extends PageParam {
+  name?: string // 名字
+  sex?: number // 性别
+  description?: string // 简介
+  createTime?: string[] // 创建时间
+}
+
+/** 学生新增/修改 Request VO */
+export interface Demo03StudentInnerSaveReqVO {
+  id?: number // 编号
+  name: string // 名字
+  sex: number // 性别
+  birthday: Date // 出生日期
+  description: string // 简介
+  demo03Courses?: Demo03Course[] // 学生课程列表
+  demo03Grade?: Demo03Grade // 学生班级
+}
+
+/** 学生 Response VO */
+export interface Demo03StudentInnerRespVO {
+  id: number // 编号
+  name: string // 名字
+  sex: number // 性别
+  birthday: Date // 出生日期
+  description: string // 简介
+  createTime: Date // 创建时间
+}
+
+/** 学生课程（后端直接使用 Demo03CourseDO） */
+export interface Demo03Course {
+  id?: number // 编号
+  studentId?: number // 学生编号
+  name?: string // 名字
+  score?: number // 分数
+}
+
+/** 学生班级（后端直接使用 Demo03GradeDO） */
+export interface Demo03Grade {
+  id?: number // 编号
+  studentId?: number // 学生编号
+  name?: string // 名字
+  teacher?: string // 班主任
+}
+
+/** 查询学生分页 */
+export const getDemo03StudentPage = async (params: Demo03StudentInnerPageReqVO) => {
+  return await request.get<PageResult<Demo03StudentInnerRespVO>>({
+    url: `/infra/demo03-student-inner/page`,
+    params
+  })
+}
+
+/** 查询学生 */
+export const getDemo03Student = async (id: number) => {
+  return await request.get<Demo03StudentInnerRespVO>({
+    url: `/infra/demo03-student-inner/get?id=` + id
+  })
+}
+
+/** 新增学生 */
+export const createDemo03Student = async (data: Demo03StudentInnerSaveReqVO) => {
+  return await request.post<number>({ url: `/infra/demo03-student-inner/create`, data })
+}
+
+/** 更新学生 */
+export const updateDemo03Student = async (data: Demo03StudentInnerSaveReqVO) => {
+  return await request.put<boolean>({ url: `/infra/demo03-student-inner/update`, data })
+}
+
+/** 删除学生 */
+export const deleteDemo03Student = async (id: number) => {
+  return await request.delete<boolean>({ url: `/infra/demo03-student-inner/delete?id=` + id })
+}
+
+/** 批量删除学生 */
+export const deleteDemo03StudentList = async (ids: number[]) => {
+  return await request.delete<boolean>({
+    url: `/infra/demo03-student-inner/delete-list?ids=${ids.join(',')}`
+  })
+}
+
+/** 导出学生 Excel */
+export const exportDemo03Student = async (params: Demo03StudentInnerPageReqVO) => {
+  return await request.download<Blob>({ url: `/infra/demo03-student-inner/export-excel`, params })
+}
+
+/** 查询学生课程列表 */
+export const getDemo03CourseListByStudentId = async (studentId: number) => {
+  return await request.get<Demo03Course[]>({
+    url: `/infra/demo03-student-inner/demo03-course/list-by-student-id?studentId=` + studentId
+  })
+}
+
+/** 查询学生班级 */
+export const getDemo03GradeByStudentId = async (studentId: number) => {
+  return await request.get<Demo03Grade | null>({
+    url: `/infra/demo03-student-inner/demo03-grade/get-by-student-id?studentId=` + studentId
+  })
+}

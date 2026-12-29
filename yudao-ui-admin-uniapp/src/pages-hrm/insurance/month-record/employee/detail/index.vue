@@ -1,0 +1,208 @@
+<!-- 员工月度社保详情页 -->
+<script lang="ts" setup>
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
+import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
+import { useAccess } from '@/hooks/useAccess'
+import { formatHrmDate, formatHrmInsuranceProjectName } from '@/pages-hrm/utils'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { formatDisplayPercent, formatYuan } from '@/utils/number'
+
+const props = defineProps<{
+  id?: number | any
+  editable?: number | string | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const detailData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
+  socialSecurityProjectList: [],
+  providentFundProjectList: [],
+})
+
+const projects = computed(() => [
+  ...(detailData.value.socialSecurityProjectList || []),
+  ...(detailData.value.providentFundProjectList || []),
+].map(project => ({
+  ...project,
+  totalAmount: Number(project.personalAmount || 0) + Number(project.corporateAmount || 0),
+})))
+
+const projectSummary = computed(() => projects.value.reduce(
+  (summary, project) => ({
+    personalAmount: summary.personalAmount + Number(project.personalAmount || 0),
+    corporateAmount: summary.corporateAmount + Number(project.corporateAmount || 0),
+    totalAmount: summary.totalAmount + Number(project.totalAmount || 0),
+  }),
+  { personalAmount: 0, corporateAmount: 0, totalAmount: 0 },
+))
+
+const canEdit = computed(() => // 未归档月表且有更新权限
+  String(props.editable) === '1'
+  && hasAccessByCodes(['hrm:insurance:month-record:update']),
+)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const data = await getInsuranceMonthEmployeeRecord(props.id)
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
+}
+
+/** 编辑参保方案 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/insurance/month-record/employee/form/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onShow(getDetail)
+</script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="员工月度社保详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view class="pb-160rpx">
+      <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+        <view class="mb-12rpx flex items-center justify-between gap-16rpx">
+          <view class="min-w-0 flex-1 truncate text-34rpx text-[#333] font-semibold">
+            {{ detailData.employeeName }}
+          </view>
+          <dict-tag
+            v-if="detailData.status != null"
+            :type="DICT_TYPE.HRM_INSURANCE_EMP_STATUS"
+            :value="detailData.status"
+          />
+        </view>
+        <view class="text-26rpx text-[#999]">
+          {{ detailData.postName }}<text v-if="detailData.year && detailData.month"> · {{ detailData.year }} 年 {{ detailData.month }} 月</text>
+        </view>
+      </view>
+
+      <view class="mt-24rpx">
+        <wd-cell-group border>
+          <wd-cell title="性别">
+            <dict-tag
+              :type="DICT_TYPE.SYSTEM_USER_SEX"
+              :value="detailData.sex"
+            />
+          </wd-cell>
+          <wd-cell title="年龄" :value="detailData.age" />
+          <wd-cell title="工号" :value="detailData.jobNumber" />
+          <wd-cell title="部门" :value="detailData.deptName" />
+          <wd-cell title="员工状态">
+            <dict-tag
+              :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
+              :value="detailData.employeeStatus"
+            />
+          </wd-cell>
+          <wd-cell title="入职日期" :value="formatHrmDate(detailData.entryTime)" />
+          <wd-cell title="参保城市" :value="detailData.areaName" />
+          <wd-cell title="身份证号" :value="detailData.idNumber" />
+          <wd-cell title="个人社保号" :value="detailData.socialSecurityNumber" />
+          <wd-cell title="个人公积金号" :value="detailData.accumulationFundNumber" />
+          <wd-cell title="参保方案" :value="detailData.schemeName" />
+        </wd-cell-group>
+      </view>
+
+      <!-- 缴费项目 -->
+      <view class="mx-24rpx mt-24rpx">
+        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+          缴费项目
+        </view>
+        <view
+          v-for="(item, index) in projects"
+          :key="item.schemeProjectId || index"
+          class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
+            {{ formatHrmInsuranceProjectName(item) }}
+          </view>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            缴纳基数：{{ formatYuan(item.baseAmount) }}
+          </view>
+          <view
+            v-if="detailData.schemeType === HrmInsuranceSchemeType.PROPORTION"
+            class="mb-8rpx text-26rpx text-[#666]"
+          >
+            企业比例：{{ formatDisplayPercent(item.corporateRate) }}
+            <text class="mx-8rpx text-[#ddd]">|</text>
+            个人比例：{{ formatDisplayPercent(item.personalRate) }}
+          </view>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            个人缴纳：{{ formatYuan(item.personalAmount) }}
+          </view>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            企业缴纳：{{ formatYuan(item.corporateAmount) }}
+          </view>
+          <view class="text-26rpx text-[#666]">
+            合计缴费：{{ formatYuan(item.totalAmount) }}
+          </view>
+        </view>
+        <view v-if="!projects.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
+          暂无缴费项目
+        </view>
+        <view v-else class="rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="text-28rpx text-[#333] font-semibold">
+            缴费总价
+          </view>
+          <view class="mt-12rpx text-26rpx text-[#666]">
+            个人：{{ formatYuan(projectSummary.personalAmount) }}
+            <text class="mx-8rpx text-[#ddd]">|</text>
+            企业：{{ formatYuan(projectSummary.corporateAmount) }}
+            <text class="mx-8rpx text-[#ddd]">|</text>
+            合计：{{ formatYuan(projectSummary.totalAmount) }}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部编辑 -->
+    <view
+      v-if="canEdit"
+      class="yd-detail-footer"
+    >
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" @click="handleEdit">
+          编辑
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

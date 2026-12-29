@@ -1,0 +1,139 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "季员外 · JYW-A01 素材分页（评审草案）",
+    "version": "0.1.0",
+    "description": "用于三端对齐和模拟。当前仓库尚未实现此接口。门店授权来源待定，不包含私有文件地址。"
+  },
+  "servers": [{ "url": "/admin-api" }],
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/jyw/asset/page": {
+      "get": {
+        "operationId": "getJywAssetPage",
+        "summary": "查询当前租户和授权门店的可用素材",
+        "description": "仅返回可见、有效、未删除的素材。先验证操作权限及门店数据范围，再筛选和计算总数。按 createTime DESC、id 数值 DESC 排序。业务码以响应体 code 为准。",
+        "x-permission": "jyw:asset:query",
+        "parameters": [
+          {
+            "name": "tenant-id", "in": "header", "required": true,
+            "description": "沿用现有拦截器和后端校验。不能仅凭请求头判断数据归属。",
+            "schema": { "$ref": "#/components/schemas/DecimalId" }, "example": "1"
+          },
+          {
+            "name": "storeId", "in": "query", "required": true,
+            "description": "选中的已授权门店。不存在或不在可见范围时统一拒绝。",
+            "schema": { "$ref": "#/components/schemas/DecimalId" }, "example": "101"
+          },
+          {
+            "name": "category", "in": "query", "required": false,
+            "schema": { "$ref": "#/components/schemas/Category" }, "example": "DISH"
+          },
+          {
+            "name": "keyword", "in": "query", "required": false,
+            "description": "对名称做包含匹配，去除首尾空白后为空则不限。",
+            "schema": { "type": "string", "maxLength": 80 }, "example": "烤鱼"
+          },
+          {
+            "name": "pageNo", "in": "query", "required": false,
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "pageSize", "in": "query", "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CommonResult。code 为 0 时解包 data，其余为业务异常。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/PageSuccess" },
+                    { "$ref": "#/components/schemas/Failure" }
+                  ]
+                },
+                "examples": {
+                  "oneDish": {
+                    "summary": "AC1 本店菜品",
+                    "value": {
+                      "code": 0, "msg": "",
+                      "data": {
+                        "total": 1,
+                        "list": [{ "id": "9001", "title": "招牌烤鱼", "category": "DISH", "createTime": 1798502400000 }]
+                      }
+                    }
+                  },
+                  "empty": {
+                    "summary": "AC2 没有匹配结果",
+                    "value": { "code": 0, "msg": "", "data": { "total": 0, "list": [] } }
+                  },
+                  "forbidden": {
+                    "summary": "AC3 与 AC4 操作权限不足或门店不可访问",
+                    "value": { "code": 403, "msg": "没有该操作权限", "data": null }
+                  },
+                  "badInput": {
+                    "summary": "AC5 参数错误",
+                    "value": { "code": 400, "msg": "请求参数不正确", "data": null }
+                  },
+                  "unauthorized": {
+                    "summary": "登录已过期",
+                    "value": { "code": 401, "msg": "账号未登录", "data": null }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "HTTP 传输或网关错误。沿用端侧统一异常处理，不当作空列表。"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer" } },
+    "schemas": {
+      "DecimalId": {
+        "type": "string", "pattern": "^[1-9][0-9]{0,18}$",
+        "description": "本草案统一使用十进制字符串传输正整数 ID。服务端还需校验 Long 上限。"
+      },
+      "Category": {
+        "type": "string", "enum": ["PERSON", "DISH", "SCENE", "OBJECT"],
+        "description": "依次为人物形象、菜品、场地场景、指定物品。"
+      },
+      "Asset": {
+        "type": "object", "required": ["id", "title", "category", "createTime"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/DecimalId" },
+          "title": { "type": "string", "minLength": 1 },
+          "category": { "$ref": "#/components/schemas/Category" },
+          "createTime": { "type": "integer", "format": "int64", "description": "自 Unix 纪元起的毫秒数" }
+        }
+      },
+      "PageSuccess": {
+        "type": "object", "required": ["code", "msg", "data"],
+        "properties": {
+          "code": { "type": "integer", "enum": [0] },
+          "msg": { "type": "string" },
+          "data": {
+            "type": "object", "required": ["list", "total"],
+            "properties": {
+              "list": { "type": "array", "items": { "$ref": "#/components/schemas/Asset" } },
+              "total": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      },
+      "Failure": {
+        "type": "object", "required": ["code", "msg"],
+        "properties": {
+          "code": { "type": "integer", "not": { "enum": [0] } },
+          "msg": { "type": "string" },
+          "data": { "type": "object", "nullable": true, "description": "错误时为空或省略" }
+        }
+      }
+    }
+  }
+}

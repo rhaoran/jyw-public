@@ -1,0 +1,51 @@
+import type { PageParam, PageResult } from '@/http/types'
+import { http } from '@/http/http'
+
+/** 会员标签分页 Request VO */
+export interface MemberTagPageReqVO extends PageParam {
+  name?: string // 标签名称
+  createTime?: string[] // 创建时间
+}
+
+/** 会员标签创建/修改 Request VO */
+export interface MemberTagSaveReqVO {
+  id?: number // 编号
+  name: string // 标签名称
+}
+
+/** 会员标签 Response VO */
+export interface MemberTagRespVO {
+  id: number // 编号
+  name: string // 标签名称
+  createTime: Date // 创建时间
+}
+
+/** 新增会员标签 */
+export function createTag(data: MemberTagSaveReqVO) {
+  return http.post<number>('/member/tag/create', data)
+}
+
+/** 更新会员标签 */
+export function updateTag(data: MemberTagSaveReqVO) {
+  return http.put<boolean>('/member/tag/update', data)
+}
+
+/** 删除会员标签 */
+export function deleteTag(id: number) {
+  return http.delete<boolean>(`/member/tag/delete?id=${id}`)
+}
+
+/** 查询会员标签 */
+export function getMemberTag(id: number) {
+  return http.get<MemberTagRespVO | null>(`/member/tag/get?id=${id}`)
+}
+
+/** 查询会员标签精简列表 */
+export function getSimpleTagList() {
+  return http.get<MemberTagRespVO[]>('/member/tag/simple-list')
+}
+
+/** 查询会员标签分页 */
+export function getTagPage(params: MemberTagPageReqVO) {
+  return http.get<PageResult<MemberTagRespVO>>('/member/tag/page', params)
+}
