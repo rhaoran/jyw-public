@@ -8,6 +8,25 @@
 
 三个目录各自保留原项目的许可证、依赖清单和开发说明。三端协作方式见[项目文档](ruoyi-vue-pro/docs/jyw/README.md)。
 
+## 用 AI 开发
+
+克隆或拉取后，用编程助手打开**包含本文件的仓库根目录**，在新会话里直接描述任务，例如“只做 PC 端素材分页，支持按类别筛选”。支持项目规则且已信任此工作区的客户端可自动加载规范。开发者无需安装 Skill、执行同步脚本或先发送读取指令。运行项目所需的依赖和环境配置见下文。
+
+三端共用 [AGENTS.md](AGENTS.md)。规则随 Git 版本分发，个人聊天记录和授权不会共享。拉取规则更新后，已开启的会话可能需要重新打开。客户端禁用项目规则、未信任目录或只提供普通聊天时，仓库无法强制加载。
+
+| 客户端 | 随仓库提供的入口 |
+| --- | --- |
+| Codex、OpenCode 等 | 根目录 `AGENTS.md`。三个子项目各有包含通用规则和本端要求的 `AGENTS.md` |
+| Claude Code、Gemini CLI | `CLAUDE.md`、`GEMINI.md` 通过各自的导入语法加载统一规范 |
+| Cursor、TRAE | `.cursor/rules/jyw.mdc`、`.trae/rules/jyw.md`，设为始终应用 |
+| GitHub Copilot、通义灵码 | `.github/copilot-instructions.md`、`.lingma/rules/jyw.md`，包含完整正文 |
+
+仅打开子目录时，能识别该目录 `AGENTS.md` 的客户端仍可获得本端规则。跨端任务和依赖工具专用入口的客户端请打开仓库根目录。
+
+### 维护项目规则
+
+只编辑根目录 `AGENTS.md`，保留各端二级标题末尾的 ` · 项目目录名`。用 Node.js 20 或更新版本运行 `node scripts/sync-ai-rules.mjs`，将生成的入口和源文件一起提交。`node scripts/sync-ai-rules.mjs --check` 只检查缺失或过期的入口，发现差异时以非零状态退出，适合在 CI 中运行。
+
 ## 首次初始化
 
 公开版不包含可直接使用的登录密码和第三方密钥。启动前请在本机或部署平台设置环境变量。不要把真实凭据或生成的数据库脚本提交到仓库。

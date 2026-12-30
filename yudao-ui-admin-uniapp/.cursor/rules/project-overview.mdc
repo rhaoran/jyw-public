@@ -19,7 +19,7 @@ alwaysApply: true
 - [uno.config.ts](mdc:uno.config.ts) - UnoCSS 配置
 
 ## 主要目录结构
-- `src/pages/` - 页面文件
+- `src/pages/` - 主包页面，季员外业务按模块放入 `src/pages-<模块>/`
 - `src/components/` - 组件文件
 - `src/layouts/` - 布局文件
 - `src/api/` - API 接口

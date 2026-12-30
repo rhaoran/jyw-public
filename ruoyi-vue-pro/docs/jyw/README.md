@@ -4,12 +4,13 @@
 
 | 团队需要做的事 | 使用材料 |
 | --- | --- |
-| 开始 Java 双人开发 | [交给本地 AI 的 jyw-java Skill](skills/jyw-java/SKILL.md) · [Java 平级包与三层架构](java-architecture.md) |
-| 开始 PC 双人开发 | [jyw-vue3 Skill](../../../yudao-ui-admin-vue3/docs/jyw/skills/jyw-vue3/SKILL.md) · [PC 目录与动态路由](../../../yudao-ui-admin-vue3/docs/jyw/vue3-architecture.md) |
-| 开始移动端双人开发 | [jyw-uniapp Skill](../../../yudao-ui-admin-uniapp/docs/jyw/skills/jyw-uniapp/SKILL.md) · [移动分包与工作台](../../../yudao-ui-admin-uniapp/docs/jyw/uniapp-architecture.md) |
+| 使用 AI 开发 | [统一开发规范](../../../AGENTS.md) · [客户端自动加载与维护](../../../README.md#用-ai-开发) |
+| 开始 Java 开发 | [Java 平级包与三层架构](java-architecture.md) |
+| 开始 PC 开发 | [PC 目录与动态路由](../../../yudao-ui-admin-vue3/docs/jyw/vue3-architecture.md) |
+| 开始移动端开发 | [移动分包与工作台](../../../yudao-ui-admin-uniapp/docs/jyw/uniapp-architecture.md) |
 | 在 XMind 中看全貌 | [结构与协作导图](季员外-架构与协作.mm) · FreeMind 格式，附原需求分支 |
 | 给导图功能分工、定第一期 | [业务拆分与接入清单](roadmap.md) |
-| 让 AI 按开发端选择 Skill | [仓库根入口](../../../AGENTS.md) · [早期协作建议](AI-RULES.md) |
+| 多人分工 | [协作建议，选读](AI-RULES.md) |
 | 派发首个任务 | [任务卡与已填示例](templates/task.md) · [素材分页接口草案](examples/asset-page.openapi.json) |
 
 ## 1. 三端如何连接

@@ -1,12 +1,12 @@
 # 从《季员外.mm》到三端开发任务
 
-[项目结构与开发环境](README.md) · [AI 协作规则](AI-RULES.md) · [任务卡](templates/task.md)
+[项目结构与开发环境](README.md) · [统一开发规范](../../../AGENTS.md) · [任务卡](templates/task.md)
 
 **本文是设计建议。** 导图有视频员外 7 个一级分支和直播员外 6 个一级分支，含操作流程。下文把流程作为跨功能验收场景，避免再建一套“用户操作”模块。`jyw` 路径、表、权限、状态、分工和优先级均待团队采用。示例价格和时间段仅供测试。
 
 ## 1. 早期接入草案（三端均已采用三模块方案）
 
-> 开发以 [Java 架构](java-architecture.md)、[PC 架构](../../../yudao-ui-admin-vue3/docs/jyw/vue3-architecture.md)、[移动端架构](../../../yudao-ui-admin-uniapp/docs/jyw/uniapp-architecture.md) 与[各端 Skill](../../../AGENTS.md) 为准。`video`、`live` 分别复用 `jyw-base`。本节的单模块、目录、路由、分包、菜单与 SQL 示例仅供追溯，不要据此生成文件或写入数据。第 2 节起仍可用于需求拆分。
+> 开发以 [Java 架构](java-architecture.md)、[PC 架构](../../../yudao-ui-admin-vue3/docs/jyw/vue3-architecture.md)、[移动端架构](../../../yudao-ui-admin-uniapp/docs/jyw/uniapp-architecture.md) 与[统一开发规范](../../../AGENTS.md) 为准。`video`、`live` 分别复用 `jyw-base`。本节的单模块、目录、路由、分包、菜单与 SQL 示例仅供追溯，不要据此生成文件或写入数据。第 2 节起仍可用于需求拆分。
 
 建议延续现有模块化单体，新增 **一个 `yudao-module-jyw` 模块**，在其内部按素材、创作、直播、任务和外部服务分包。视频和直播共用素材、租户、任务与模型调用记录。初期共享数据库和发布流程，待视频处理需要独立扩缩容时再拆出执行进程。
 

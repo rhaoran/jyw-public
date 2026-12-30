@@ -1,6 +1,6 @@
 # 季员外 Java 三层架构
 
-两位开发者共用 [jyw-java Skill](skills/jyw-java/SKILL.md)。根据需求选择公共业务、视频生成或抖音直播。初始骨架没有预置业务表和示例数据，后续可随需求增加类、接口、库表和迁移。
+按[统一开发规范](../../../AGENTS.md)选择公共业务、视频生成或抖音直播。初始骨架没有预置业务表和示例数据，后续可随需求增加类、接口、库表和迁移。
 
 ## 一、模块关系
 
@@ -54,7 +54,7 @@ src/main/java/cn/iocoder/yudao/module/<jywbase、video 或 live>/
 - **Web**　[服务配置](../../yudao-server/src/main/resources/application.yaml) 已将三个平级 `controller` 包精确加入后台 API 范围。使用 `@RestController`，框架自动追加一次 `/admin-api`。子包不会继承这条精确匹配规则。素材分页路径沿用[契约草案](examples/asset-page.openapi.json)的 `/jyw/asset/page`，视频和直播使用 `/video/...` 和 `/live/...`。
 - **MyBatis**　现有 `@MapperScan` 按根包和 `@Mapper` 注解扫描。DAO 接口可以使用 `BaseMapperX<实体类型>`。MyBatis 别名扫描已包含三个 `entity` 包。
 - **菜单和权限**　现有 `system`、`infra` 的结构和菜单范围保持不变。实际业务接入时再按授权处理接口、菜单和数据范围。
-- **存储**　建议按模块使用 `jyw_base_*`、`jyw_video_*` 和 `jyw_live_*`。明确新增公共功能时可直接创建所需新表和索引。修改已有共享结构或为专属需求扩展公共能力前，先按 Skill 确认。
+- **存储**　建议按模块使用 `jyw_base_*`、`jyw_video_*` 和 `jyw_live_*`。明确新增公共功能时可直接创建所需新表和索引。修改已有共享结构或为专属需求扩展公共能力前，按统一开发规范确认。
 
 ## 四、验证
 

@@ -3,7 +3,7 @@
 ## Vue 组件规范
 - 使用 Composition API 和 `<script setup>` 语法
 - 组件文件使用 PascalCase 命名
-- 页面文件放在 `src/pages/` 目录下
+- 主包页面放在 `src/pages/`，季员外业务页面放在 `src/pages-<模块>/`
 - 全局组件文件放在 `src/components/` 目录下
 - 局部组件文件放在页面的 `/components/` 目录下
 
