@@ -1,12 +1,15 @@
 # 季员外 · 三端项目结构与开发环境
 
-本仓库包含 Java 模块化单体和两个管理客户端。两端共用后台账号和 `/admin-api`，当前业务模块为系统管理和基础设施。新增业务的接入计划见下表。
+本仓库包含 Java 模块化单体和两个管理客户端。两端共用后台账号和 `/admin-api`。公共业务、视频生成与抖音直播已搭建 Java 三层目录、PC 页面目录与移动分包，尚未新增业务接口、页面、菜单数据或数据库表。
 
 | 团队需要做的事 | 使用材料 |
 | --- | --- |
+| 开始 Java 双人开发 | [交给本地 AI 的 jyw-java Skill](skills/jyw-java/SKILL.md) · [Java 平级包与三层架构](java-architecture.md) |
+| 开始 PC 双人开发 | [jyw-vue3 Skill](../../../yudao-ui-admin-vue3/docs/jyw/skills/jyw-vue3/SKILL.md) · [PC 目录与动态路由](../../../yudao-ui-admin-vue3/docs/jyw/vue3-architecture.md) |
+| 开始移动端双人开发 | [jyw-uniapp Skill](../../../yudao-ui-admin-uniapp/docs/jyw/skills/jyw-uniapp/SKILL.md) · [移动分包与工作台](../../../yudao-ui-admin-uniapp/docs/jyw/uniapp-architecture.md) |
 | 在 XMind 中看全貌 | [结构与协作导图](季员外-架构与协作.mm) · FreeMind 格式，附原需求分支 |
 | 给导图功能分工、定第一期 | [业务拆分与接入清单](roadmap.md) |
-| 约定多人使用 AI 的边界 | [团队 AI 开发规则](AI-RULES.md) · [三仓入口模板](templates/AGENTS.md.example) |
+| 让 AI 按开发端选择 Skill | [仓库根入口](../../../AGENTS.md) · [早期协作建议](AI-RULES.md) |
 | 派发首个任务 | [任务卡与已填示例](templates/task.md) · [素材分页接口草案](examples/asset-page.openapi.json) |
 
 ## 1. 三端如何连接
@@ -23,6 +26,11 @@ flowchart TB
   W["Vue 管理端 · 本地 80"] -->|"Axios"| A["/admin-api · 48080"]
   U["uni-app 管理端 · H5 9000"] -->|"uni.request"| A
   A --> S["yudao-server · Spring Boot"]
+  S --> V["video · 视频生成模块骨架"]
+  S --> L["live · 抖音直播模块骨架"]
+  V --> B["jyw-base · 公共业务与用户上下文"]
+  L --> B
+  B --> F
   S --> SYS["system · 身份 / 角色 / 权限 / 租户"]
   S --> INF["infra · 文件 / 配置 / 日志 / 任务"]
   SYS -->|"依赖"| INF
@@ -40,9 +48,9 @@ flowchart TB
 
 | 端 | 保留范围 |
 | --- | --- |
-| Java | 服务装配 `system` 与 `infra`。两个模块共 48 个 admin 和 4 个 app 控制器。 |
-| PC | 登录、首页、个人中心及公共页面，动态路由按权限加载 `system` 和 `infra`。 |
-| uni-app | 主包 6 页。`core`、`system`、`infra`、`statistics` 四个分包分别有 16、56、43、1 页。统计分包包含 Redis 监控及其图表依赖。 |
+| Java | 服务装配 `system`、`infra`、`video`、`live`，后两个模块共用 `jyw-base`，无需导入额外 SQL。 |
+| PC | 当前后端仅下发 `system` 和 `infra`。客户端已识别 `/jyw-base`、`/video`、`/live`，上线需提供页面，更新后端菜单范围并授权。 |
+| uni-app | 主包 6 页。`core`、`system`、`infra`、`statistics` 四个分包分别有 16、56、43、1 页。已注册的三个新业务分包在有页面后才加入构建产物。 |
 
 三端共用同一份提交记录。后端 `yudao-ui` 目录只放上游前端说明，实际客户端位于仓库根目录。新增移动页面时分别检查分包注册、工作台菜单和底部导航。站内信测试发送仅接受后台用户，用户类型填 2。
 
@@ -57,9 +65,10 @@ flowchart TB
 | [yudao-server](../../yudao-server/pom.xml) / [启动类](../../yudao-server/src/main/java/cn/iocoder/yudao/server/YudaoServerApplication.java) | 组装服务，扫描 `cn.iocoder.yudao.server` 与 `cn.iocoder.yudao.module`。打包产物为 `yudao-server/target/yudao-server.jar` |
 | [system](../../yudao-module-system/pom.xml) | 登录、令牌、用户、部门、角色、菜单、租户、字典、消息和审计，依赖 infra |
 | [infra](../../yudao-module-infra/pom.xml) | 文件、代码生成、参数配置、接口日志、定时任务，提供 `FileApi`、`WebSocketSenderApi` 等模块接口 |
+| [video](../../yudao-module-video/pom.xml) / [live](../../yudao-module-live/pom.xml) / [jyw-base](../../yudao-module-jyw-base/pom.xml) | 视频和直播独立开发，素材库等共用能力归 jyw-base |
 | [sql/mysql](../../sql/mysql) / [script/docker-compose](../../script/docker-compose/README.md) | MySQL 主脚本有 32 张 system 表、11 张 infra 表和 5 张演示表。Quartz 另有 11 张表。仓库也保留其他数据库脚本 |
 
-每个业务模块用 `src/main/java/cn/iocoder/yudao/module/<模块>/` 作根。`controller/admin/<功能>/vo` 存请求与响应模型，`service/<功能>` 处理业务与事务，`dal/dataobject` 和 `dal/mysql` 存实体及 Mapper，`api` 对其他模块暴露能力，`enums` 管理错误码等常量。测试在对应模块 `src/test`。
+每个业务模块用 `src/main/java/cn/iocoder/yudao/module/<模块>/` 作根。`jywbase`、`video` 和 `live` 使用平级包 `controller`、`service`、`dao`、`entity`、`config`、`dto`、`vo`，其中 `jywbase` 另有跨模块调用的 `api` 包。已有的 `system` 和 `infra` 继续使用原有的 `controller/admin`、`service` 与 `dal` 目录。测试在对应模块 `src/test`。
 
 ### 两个客户端
 
@@ -67,6 +76,7 @@ flowchart TB
 | --- | --- | --- |
 | 启动 | `src/main.ts`、`src/App.vue`、`src/permission.ts` | `src/main.ts`、`src/App.vue`，注册 Pinia、路由和请求拦截器 |
 | 页面 | `src/views/{system,infra,home,login,profile,…}` | `src/pages` 主包，`src/pages-core`、`src/pages-system`、`src/pages-infra`、`src/pages-statistics` 分包 |
+| 新业务 | `src/views/{jyw-base,video,live}/` | `src/pages-{jyw-base,video,live}/` 与 `src/menu/modules/{jyw-base,video,live}.ts` |
 | 路由和权限 | `src/router/routes`、`src/store/modules/permission.ts`、`src/utils/router-helper.ts`、`v-hasPermi` | `vite.config.ts`、`pages.config.ts`、`src/menu/modules`、`src/router/interceptor.ts`、`src/hooks/useAccess.ts`、`src/tabbar/config.ts` |
 | 调用和登录态 | `src/api` → `src/config/axios`，`src/store/modules/user.ts` | `src/api` → `src/http/http.ts` / `interceptor.ts`，`src/store/user.ts` 和 `token.ts` |
 | UI 复用 | Element Plus、`src/components`、`src/hooks`、UnoCSS | Wot UI、`src/components/yudao-ui`、z-paging、UnoCSS。`src/pages.json` 和 `src/manifest.json` 是生成物，改 TS 配置和页面源文件 |

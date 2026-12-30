@@ -3,6 +3,7 @@
 import type { NotifyMessageRespVO } from '@/api/system/notify/message'
 import type { WorkplaceTotal, Shortcut } from './types'
 import { getUnreadNotifyMessageList } from '@/api/system/notify/message'
+import { getAdminModule } from '@/router/admin-modules'
 import { usePermissionStore } from '@/store/modules/permission'
 
 import { useRouter } from 'vue-router'
@@ -50,14 +51,9 @@ const shortcut = computed<Shortcut[]>(() => {
     { name: t('router.home'), icon: 'ep:home-filled', url: '/index', color: '#018d71' }
   ]
   for (const route of permissionStore.getRouters) {
-    if (route.meta?.hidden || !['/system', '/infra'].includes(route.path)) continue
-    const system = route.path === '/system'
-    entries.push({
-      name: system ? '系统管理' : '基础设施',
-      icon: system ? 'ep:setting' : 'ep:monitor',
-      url: route.path,
-      color: system ? '#409eff' : '#7c3aed'
-    })
+    const adminModule = getAdminModule(route.path)
+    if (route.meta?.hidden || !adminModule) continue
+    entries.push({ ...adminModule, url: route.path })
   }
   return entries
 })

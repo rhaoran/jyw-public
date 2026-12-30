@@ -26,7 +26,7 @@
 
 ## 已填示例 · JYW-A01 素材分页
 
-**状态为待评审。** 本示例用于说明拆单，未创建业务接口。接单前由集成负责人补齐人员姓名、三个可复现的基线提交及评审通过的契约提交。门店授权来源尚未确定，示例使用隔离数据，不能带入真实商户。
+**状态为待评审。** 本示例用于说明拆单，未创建业务接口。Java 开发按 [jyw-java Skill](../skills/jyw-java/SKILL.md) 判断归属。门店授权来源尚未确定，示例使用隔离数据，不能带入真实商户。
 
 | 项目 | 本次约定 |
 | --- | --- |
@@ -43,18 +43,18 @@
 
 | 任务 | 唯一写入者 | 可写内容与参考 |
 | --- | --- | --- |
-| `JYW-BASE` | 各仓集成负责人 | 仅[接入清单](../roadmap.md)中的公共入口、`jyw` 菜单和授权脚本。业务开发不重复改入口 |
+| `JYW-BASE` | 集成负责人 | 核对后端菜单范围、`/jyw-base` 目录和角色授权。两个客户端已注册模块入口 |
 | `JYW-A01-C` | 契约维护者 | 接口定义、样例、分类表和本文验收口径。集中处理字段变更，三端消费相同版本 |
-| `JYW-A01-J` | Java 开发 | 新模块 `controller/admin/asset`、`service/asset`、`dal/dataobject/asset`、`dal/mysql/asset` 及同功能测试，已分配的 `sql/mysql/jyw/001_JYW-A01_asset.sql`。参照 `system/notice` |
-| `JYW-A01-W` | PC 开发 | `src/api/jyw/asset/` 和 `src/views/jyw/asset/`，参照 `src/views/system/notice/index.vue` |
-| `JYW-A01-U` | 移动开发 | `src/api/jyw/asset/` 和 `src/pages-jyw/asset/`，参照 `src/pages-system/notice/index.vue` |
+| `JYW-A01-J` | Java 开发 | 在 `yudao-module-jyw-base` 下按平级包实现素材库。跨模块入口放 `api/AssetApi.java`，映射 XML 放 `src/main/resources/mapper/`，新表迁移建议放 `sql/mysql/jyw/base/` |
+| `JYW-A01-W` | PC 开发 | `src/api/jyw-base/asset/` 和 `src/views/jyw-base/asset/`，参照 `src/views/system/notice/index.vue` |
+| `JYW-A01-U` | 移动开发 | `src/api/jyw-base/asset/`、`src/pages-jyw-base/asset/` 和 `src/menu/modules/jyw-base.ts`，参照 `src/pages-system/notice/index.vue` |
 | `JYW-A01-Q` | 验收人员 | 测试记录和脱敏证据。用同版契约检查 Java 与两端，独立验证越权、缓存和回退 |
 
 ### 三条可直接附在业务卡后的指令
 
 **给 Java 开发助手**
 
-> 只执行 JYW-A01-J。先核对 JYW-BASE 和约定的门店授权来源。参照 NoticeController 到 NoticeMapper 实现素材分页，用授权范围限制查询与总数，写好参数、隔离、排序测试。门店权限服务缺失时只在测试中提供替身，列出接入依赖，生产路径不得默认放行。不能改根 POM、公共权限过滤或两端页面。提交 SQL 执行条件和回退说明，不执行共享库变更。
+> 在 jyw-base 实现素材分页，用授权范围限制查询与总数，写好参数、隔离、排序测试。门店权限服务缺失时只在测试中提供替身，列出接入依赖，生产路径不得默认放行。可直接创建新功能需要的类和建表脚本。修改已有共享方法、公共表或全局配置前先确认。
 
 **给 PC 开发助手**
 

@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.framework.web.config;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -10,6 +9,8 @@ import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @ConfigurationProperties(prefix = "yudao.web")
 @Validated
@@ -28,9 +29,13 @@ public class WebProperties {
     private Ui adminUi;
 
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
     public static class Api {
+
+        public Api(String prefix, String controller) {
+            this.prefix = prefix;
+            this.controller = controller;
+        }
 
         /**
          * API 前缀，实现所有 Controller 提供的 RESTFul API 的统一前缀
@@ -51,6 +56,10 @@ public class WebProperties {
          */
         @NotEmpty(message = "Controller 所在包不能为空")
         private String controller;
+
+        /** 平级 Controller 的额外包名，仅精确匹配，不包含其子包。 */
+        @NotNull
+        private Set<String> additionalControllerPackages = new LinkedHashSet<>();
 
     }
 

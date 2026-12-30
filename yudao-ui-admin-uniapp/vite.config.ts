@@ -106,6 +106,9 @@ export default defineConfig(({ command, mode }) => {
           'src/pages-system', // “系统管理”模块
           'src/pages-infra', // “基础设施”模块
           'src/pages-statistics', // Redis 监控及图表组件
+          'src/pages-jyw-base', // 公共业务，UniPages 自动跳过无页面的分包
+          'src/pages-video', // 视频生成
+          'src/pages-live', // 抖音直播
         ],
         dts: 'src/types/uni-pages.d.ts',
       }),

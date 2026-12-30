@@ -1,9 +1,12 @@
 import type { MenuGroupConfig } from './types'
 
 import infra from './modules/infra'
+import jywBase from './modules/jyw-base'
+import live from './modules/live'
 import system from './modules/system'
+import video from './modules/video'
 
-// 仅加载已接入的业务分组，页面权限由工作台按当前用户过滤。
-export const menuGroups: MenuGroupConfig[] = [system, infra]
+// 各业务只维护自己的菜单文件。工作台按权限过滤菜单项并跳过空分组。
+export const menuGroups: MenuGroupConfig[] = [system, infra, jywBase, video, live]
   .sort((a, b) => a.order - b.order)
   .map(({ order: _order, ...group }) => group)

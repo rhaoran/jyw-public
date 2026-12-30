@@ -78,7 +78,8 @@ public class YudaoWebAutoConfiguration {
                 }
                 pathPrefixes.put(api.getPrefix(), // api 前缀
                         clazz -> clazz.isAnnotationPresent(RestController.class)
-                                && matcher.match(api.getController(), clazz.getPackage().getName()));
+                                && (matcher.match(api.getController(), clazz.getPackageName())
+                                || api.getAdditionalControllerPackages().contains(clazz.getPackageName())));
             }
 
         };

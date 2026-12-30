@@ -37,6 +37,9 @@ const resolveViewModuleKey = (
   return exactKey ?? modulesKeys.find((key) => key.includes(viewPath))
 }
 
+// 空候选列表禁用旧菜单的模糊查找，避免误匹配同名页面。
+export const hasExactView = (viewPath: string) => !!resolveViewModuleKey(viewPath, [])
+
 /**
  * 注册一个异步组件
  * @param componentPath 例:/system/user/index

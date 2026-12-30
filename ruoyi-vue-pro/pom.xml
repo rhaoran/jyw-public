@@ -15,6 +15,9 @@
         <!-- 各种 module 拓展 -->
         <module>yudao-module-system</module>
         <module>yudao-module-infra</module>
+        <module>yudao-module-jyw-base</module>
+        <module>yudao-module-video</module>
+        <module>yudao-module-live</module>
     </modules>
 
     <name>${project.artifactId}</name>

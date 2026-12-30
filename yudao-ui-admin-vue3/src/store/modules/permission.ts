@@ -2,8 +2,9 @@ import { defineStore } from 'pinia'
 
 import { store } from '@/store'
 import { cloneDeep } from '@/utils'
+import { selectAdminRoutes } from '@/router/admin-modules'
 import { routes } from '@/router/routes'
-import { flatMultiLevelRoutes, generateRoute } from '@/utils/router-helper'
+import { flatMultiLevelRoutes, generateRoute, hasExactView } from '@/utils/router-helper'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 
 const { wsCache } = useCache()
@@ -42,9 +43,7 @@ export const usePermissionStore = defineStore('permission', {
       // 获得菜单列表，它在登录的时候，setUserInfoAction 方法中已经进行获取
       const roleRouters: AppCustomRouteRecordRaw[] = wsCache.get(CACHE_KEY.ROLE_ROUTERS) || []
       // 首页由静态路由提供。旧会话缓存可能仍包含已移除的模块和外链。
-      const routerMap = generateRoute(
-        roleRouters.filter(({ path }) => path === '/system' || path === '/infra')
-      )
+      const routerMap = generateRoute(selectAdminRoutes(roleRouters, hasExactView))
       // 动态路由，404一定要放到最后面
       // preschooler：vue-router@4以后已支持静态404路由，此处可不再追加
       const addRouters = routerMap.concat([
