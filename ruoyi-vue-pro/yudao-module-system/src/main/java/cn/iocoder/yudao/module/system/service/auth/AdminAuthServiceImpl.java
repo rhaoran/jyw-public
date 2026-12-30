@@ -33,7 +33,6 @@ import cn.iocoder.yudao.module.system.enums.logger.LoginResultEnum;
 import cn.iocoder.yudao.module.system.enums.oauth2.OAuth2ClientConstants;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import cn.iocoder.yudao.module.system.service.logger.LoginLogService;
-import cn.iocoder.yudao.module.system.service.member.MemberService;
 import cn.iocoder.yudao.module.system.service.oauth2.OAuth2TokenService;
 import cn.iocoder.yudao.module.system.service.social.SocialUserService;
 import cn.iocoder.yudao.module.system.service.user.AdminUserService;
@@ -75,8 +74,6 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     private OAuth2TokenService oauth2TokenService;
     @Resource
     private SocialUserService socialUserService;
-    @Resource
-    private MemberService memberService;
     @Autowired(required = false) // 由于 yudao.captcha.enable 配置项，可以关闭验证码的功能，所以这里只能不强制注入
     private CaptchaService captchaService;
 
@@ -328,7 +325,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
      * 访问令牌删除成功后，按令牌所属用户记录登出日志
      *
      * @param userId 令牌所属的用户编号
-     * @param userType 令牌所属的用户类型，可能是后台用户，也可能是会员
+     * @param userType 令牌所属的用户类型
      * @param logType 登出方式
      */
     private void createLogoutLog(Long userId, Integer userType, Integer logType) {
@@ -336,11 +333,9 @@ public class AdminAuthServiceImpl implements AdminAuthService {
                 .setLogType(logType)
                 .setTraceId(TracerUtils.getTraceId())
                 .setUserId(userId).setUserType(userType);
-        // 日志账号：后台用户记用户名，会员记手机号
+        // 只从后台用户表查询后台账号，避免不同用户类型的同号记录串用
         if (ObjUtil.equals(getUserType().getValue(), userType)) {
             reqDTO.setUsername(getUsername(userId));
-        } else {
-            reqDTO.setUsername(memberService.getMemberUserMobile(userId));
         }
         reqDTO.setUserAgent(ServletUtils.getUserAgent())
                 .setUserIp(ServletUtils.getClientIP())

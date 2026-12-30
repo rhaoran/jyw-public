@@ -10,7 +10,6 @@ import cn.iocoder.yudao.module.system.dal.dataobject.mail.MailTemplateDO;
 import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
 import cn.iocoder.yudao.module.system.mq.message.mail.MailSendMessage;
 import cn.iocoder.yudao.module.system.mq.producer.mail.MailProducer;
-import cn.iocoder.yudao.module.system.service.member.MemberService;
 import cn.iocoder.yudao.module.system.service.user.AdminUserService;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
@@ -41,8 +40,6 @@ public class MailSendServiceImpl implements MailSendService {
 
     @Resource
     private AdminUserService adminUserService;
-    @Resource
-    private MemberService memberService;
     @Resource
     private MailAccountService mailAccountService;
     @Resource
@@ -125,7 +122,7 @@ public class MailSendServiceImpl implements MailSendService {
     }
 
     /**
-     * 按用户类型获得用户的邮箱：后台用户读用户表，会员读会员模块
+     * 按后台用户编号查询邮箱
      *
      * 用户编号或类型为空、用户不存在、类型不支持时返回 null，由调用方与显式传入的收件人合并
      */
@@ -138,9 +135,6 @@ public class MailSendServiceImpl implements MailSendService {
             if (user != null) {
                 return user.getEmail();
             }
-        }
-        if (UserTypeEnum.MEMBER.getValue().equals(userType)) {
-            return memberService.getMemberUserEmail(userId);
         }
         return null;
     }

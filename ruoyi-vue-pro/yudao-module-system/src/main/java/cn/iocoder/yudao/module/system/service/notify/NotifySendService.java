@@ -22,17 +22,6 @@ public interface NotifySendService {
                                  String templateCode, Map<String, Object> templateParams);
 
     /**
-     * 发送单条站内信给用户 APP 的用户
-     *
-     * @param userId 用户编号
-     * @param templateCode 站内信模板编码
-     * @param templateParams 站内信模板参数
-     * @return 站内信编号；模板关闭时不发送，返回 null
-     */
-    Long sendSingleNotifyToMember(Long userId,
-                                  String templateCode, Map<String, Object> templateParams);
-
-    /**
      * 发送单条站内信给用户
      *
      * @param userId 用户编号

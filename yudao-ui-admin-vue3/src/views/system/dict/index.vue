@@ -127,7 +127,7 @@ async function handleExport() {
   }
 }
 
-/** 刷新字典缓存：字典变更后，让其它页面（如 BPM 流程表单的字典选择器）读取到最新数据。刷新失败不影响本次操作结果 */
+/** 刷新字典缓存：字典变更后，让其它页面读取到最新数据。刷新失败不影响本次操作结果 */
 function refreshDictCache() {
   dictStore.resetDict().catch((error) => console.error('[dict] 刷新字典缓存失败', error))
 }

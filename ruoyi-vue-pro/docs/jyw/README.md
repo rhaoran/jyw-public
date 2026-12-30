@@ -1,6 +1,6 @@
 # 季员外 · 三端项目结构与开发环境
 
-基于 2026-12-29 本地工作区和《季员外.mm》整理。**当前可作为开发起点的是一个 Java 模块化单体和两个管理客户端。** 两端共用后台账户和 `/admin-api`。本轮扫描没有找到已装配的季员外、视频生成或抖音直播业务模块。
+本仓库包含 Java 模块化单体和两个管理客户端。两端共用后台账号和 `/admin-api`，当前业务模块为系统管理和基础设施。新增业务的接入计划见下表。
 
 | 团队需要做的事 | 使用材料 |
 | --- | --- |
@@ -9,10 +9,10 @@
 | 约定多人使用 AI 的边界 | [团队 AI 开发规则](AI-RULES.md) · [三仓入口模板](templates/AGENTS.md.example) |
 | 派发首个任务 | [任务卡与已填示例](templates/task.md) · [素材分页接口草案](examples/asset-page.openapi.json) |
 
-## 1. 三个仓库如何连接
+## 1. 三端如何连接
 
 ```text
-jyw/                              同一父目录下的 3 个独立 Git 仓库
+jyw-public/                       三端在同一个 Git 仓库内
 ├─ ruoyi-vue-pro/                 Java 服务、数据库脚本、启动配置、本套文档
 ├─ yudao-ui-admin-vue3/           PC 运营后台
 └─ yudao-ui-admin-uniapp/         移动管理端，H5 / 小程序 / App
@@ -36,15 +36,15 @@ flowchart TB
 
 本图使用源码的本地默认值。`/infra/ws` 是单独注册的 WebSocket 路径。`/app-api` 是框架留给 `controller.app` 的另一套接口前缀，当前移动管理端同样走 `/admin-api`。将来若面向普通消费者提供产品，需要另外定义身份、数据权限和接口边界。
 
-### 扫描口径
+### 当前功能范围
 
-| 仓库 | 扫描时分支与 HEAD | 工作区中的证据 |
-| --- | --- | --- |
-| Java | `master-jdk17` · `20561b2b2e` | 根 POM 聚合 5 个模块，服务直接装配 `system` 与 `infra`。2 个业务模块内有 48 个 admin、4 个 app 的 `*Controller.java` 文件 |
-| Vue | `master` · `5a0cb8744` | `src/views` 有 152 个 Vue 文件，`src/api` 有 47 个 TS 文件，业务接口目录仅 `system`、`infra`，另有 `login` |
-| uni-app | `master` · `8ba82b361` | `vite.config.ts` 登记 21 个分包，工作台仅开放 `system`、`infra` 两组。保留 `pages-ai`、`pages-bpm`、`pages-im` 等源码 |
+| 端 | 保留范围 |
+| --- | --- |
+| Java | 服务装配 `system` 与 `infra`。两个模块共 48 个 admin 和 4 个 app 控制器。 |
+| PC | 登录、首页、个人中心及公共页面，动态路由按权限加载 `system` 和 `infra`。 |
+| uni-app | 主包 6 页。`core`、`system`、`infra`、`statistics` 四个分包分别有 16、56、43、1 页。统计分包包含 Redis 监控及其图表依赖。 |
 
-**三个仓库都有未提交改动。** Java、Vue 有大量相对 HEAD 的删除，Java 的 `AdminMenuScope.java` 和测试在扫描时还是未跟踪文件。上表的提交号只能定位上游基点。团队开工前先由维护者核对裁剪内容，分别固定三仓基线提交并记录组合。直接从旧 HEAD 拉分支可能把已裁掉的模块重新带回来。后端 `yudao-ui/` 里是各前端的说明，实际开发在同级独立仓库。
+三端共用同一份提交记录。后端 `yudao-ui` 目录只放上游前端说明，实际客户端位于仓库根目录。新增移动页面时分别检查分包注册、工作台菜单和底部导航。站内信测试发送仅接受后台用户，用户类型填 2。
 
 ## 2. 改功能时优先看哪里
 
@@ -66,24 +66,24 @@ flowchart TB
 | 关注点 | PC Vue | uni-app |
 | --- | --- | --- |
 | 启动 | `src/main.ts`、`src/App.vue`、`src/permission.ts` | `src/main.ts`、`src/App.vue`，注册 Pinia、路由和请求拦截器 |
-| 页面 | `src/views/{system,infra,home,login,profile,…}` | `src/pages` 主包，`src/pages-core`、`src/pages-system`、`src/pages-infra` 等分包 |
+| 页面 | `src/views/{system,infra,home,login,profile,…}` | `src/pages` 主包，`src/pages-core`、`src/pages-system`、`src/pages-infra`、`src/pages-statistics` 分包 |
 | 路由和权限 | `src/router/routes`、`src/store/modules/permission.ts`、`src/utils/router-helper.ts`、`v-hasPermi` | `vite.config.ts`、`pages.config.ts`、`src/menu/modules`、`src/router/interceptor.ts`、`src/hooks/useAccess.ts`、`src/tabbar/config.ts` |
 | 调用和登录态 | `src/api` → `src/config/axios`，`src/store/modules/user.ts` | `src/api` → `src/http/http.ts` / `interceptor.ts`，`src/store/user.ts` 和 `token.ts` |
 | UI 复用 | Element Plus、`src/components`、`src/hooks`、UnoCSS | Wot UI、`src/components/yudao-ui`、z-paging、UnoCSS。`src/pages.json` 和 `src/manifest.json` 是生成物，改 TS 配置和页面源文件 |
 
 **用通知公告穿透三端。** Vue 看 `src/views/system/notice/index.vue`，移动看 `src/pages-system/notice/index.vue`。两边都有 `src/api/system/notice/index.ts`，都请求 `GET /system/notice/page`。服务端从 [NoticeController](../../yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/controller/admin/notice/NoticeController.java) 检查 `system:notice:query`，经过 [NoticeServiceImpl](../../yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/service/notice/NoticeServiceImpl.java) 到 [NoticeMapper](../../yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/dal/mysql/notice/NoticeMapper.java)，读取 `system_notice`。这是新增列表最接近的现成样例。
 
-## 3. 开发环境和本机差异
+## 3. 开发环境和构建检查
 
-版本以 POM、`package.json`、`pnpm-workspace.yaml` 和锁文件为准。两端建议共用 Node **22.22.1**，按仓库选择 pnpm，分别保留自己的锁文件。
+版本以 POM、`package.json`、`pnpm-workspace.yaml` 和锁文件为准。两端建议共用 Node **22.22.1**，按子目录选择 pnpm，分别保留自己的锁文件。
 
-| 部分 | 项目声明或锁定值 | 本机检查与处理 |
+| 部分 | 项目声明或锁定值 | 建议检查 |
 | --- | --- | --- |
-| Java | `2026.12-SNAPSHOT`，JDK 17、Spring Boot 3.5.16、MyBatis-Plus 3.5.19、Druid 1.2.28、Redisson 4.9.0 | 默认 `mvn -version` 是 Maven 3.6.1 + Java 8。当前机器另有 JDK 17.0.15，临时切换后已核验。IDE 的项目 SDK、语言级别、Maven 导入器和运行器都应对齐 17 |
-| 构建 | Maven 多模块，未见仓库自带的 `mvnw`。建议团队选定同一个已验证的 Maven 3.x 版本 | 本机还检出 Maven 3.10.2。用其配 JDK 17 做离线 `validate` 时缺少 Spring Boot 3.5.16 等 BOM，尚未完成构建 |
-| PC | Node `^22.22.1 \|\| >=24.11.0`，`.nvmrc` 和 `.node-version` 都是 22.22.1，pnpm 10.28.0。Vue 3.5.41、Vite 8.2.1、TS 6.0.3、Element Plus 2.14.4、Pinia 4.0.2 | 默认 Node 20.15.0 不满足。另用 Node 24.24.0 尝试类型检查，当前 `node_modules/vue-tsc/bin/vue-tsc.js` 缺失 |
-| 移动 | Node ≥20，pnpm ≥9，项目指定 10.10.0。unibest 4.1.0、uni-app `3.0.0-4070620250821001`、Vue 3.4.21、Vite 5.2.8、TS 5.8.3、Pinia 2.0.36、Wot UI 2.6.0 | 默认 Node 满足其下限。与 PC 一样，`node_modules/.modules.yaml` 仍指向旧父目录，顶层 `vue`、`vite`、`vue-tsc` 入口缺失。需要按锁文件重新安装，保留 `patches/` |
-| 数据 | 源码本地配置使用 MySQL 和 Redis。Compose 示例镜像是 MySQL 8.4、Redis 7.4-alpine、Nginx 1.28-alpine | 检出 MySQL 客户端 8.0.37。镜像标签、客户端版本均不能证明实际运行的服务版本。未连接数据库或 Redis |
+| Java | `2026.12-SNAPSHOT`，JDK 17、Spring Boot 3.5.16、MyBatis-Plus 3.5.19、Druid 1.2.28、Redisson 4.9.0 | 用 `mvn -version` 确认 Java 版本。IDE 的项目 SDK、语言级别、Maven 导入器和运行器都应对齐 17 |
+| 构建 | Maven 多模块，未见仓库自带的 `mvnw`。建议团队选定同一个已验证的 Maven 3.x 版本 | 已使用 Maven 3.9.16 和 JDK 17 验证后端打包。离线构建需要本机已有依赖和匹配的 Maven 仓库配置 |
+| PC | Node `^22.22.1 \|\| >=24.11.0`，`.nvmrc` 和 `.node-version` 都是 22.22.1，pnpm 10.28.0。Vue 3.5.41、Vite 8.2.1、TS 6.0.3、Element Plus 2.14.4、Pinia 4.0.2 | 首次安装后运行 `pnpm build:prod` 生成组件和自动导入声明，再执行 `pnpm ts:check` |
+| 移动 | Node ≥20，pnpm ≥9，项目指定 10.10.0。unibest 4.1.0、uni-app `3.0.0-4070620250821001`、Vue 3.4.21、Vite 5.2.8、TS 5.8.3、Pinia 2.0.36、Wot UI 2.6.0 | 使用本目录的锁文件及 `patches/`。构建后检查 `dist/build/mp-weixin/app.json` 的分包和底部导航 |
+| 数据 | 源码本地配置使用 MySQL 和 Redis。Compose 示例镜像是 MySQL 8.4、Redis 7.4-alpine、Nginx 1.28-alpine | 按运行环境核对服务版本。初始化模板只用于新库 |
 
 ### 环境选择
 
@@ -101,10 +101,10 @@ flowchart TB
 
 ## 4. 新成员首次启动
 
-以下为根据项目脚本整理的操作顺序。**本轮只做静态核对、版本和离线检查，未执行安装、建库、服务启动或三端联调。**
+以下命令在各端对应的子目录中执行。
 
-1. 先确认团队的三仓基线包含所有裁剪和未跟踪的必需文件。使用隔离的本地开发库和 Redis。新空库用 `utf8mb4`，先导入 [ruoyi-vue-pro.sql](../../sql/mysql/ruoyi-vue-pro.sql)，启用 JDBC Quartz 时再导入 [quartz.sql](../../sql/mysql/quartz.sql)。**两个文件都有 DROP TABLE，已有数据库只走审查过的增量脚本。**
-2. 在 Java 仓库准备 JDK 17 和可用的 Maven 仓库。下面的 PowerShell 例子只改变当前窗口的 JDK，路径按本机调整。通过 IDE 环境变量或外部配置覆盖本地数据库、Redis 等连接信息，避免提交凭据。
+1. 先确认三端使用同一提交。使用隔离的本地开发库和 Redis。新空库用 `utf8mb4`，按[初始化说明](../../../README.md)生成并导入本机 SQL，启用 JDBC Quartz 时再导入 [quartz.sql](../../sql/mysql/quartz.sql)。**两个文件都有 DROP TABLE，已有数据库只走审查过的增量脚本。**
+2. 在 Java 目录准备 JDK 17 和可用的 Maven 仓库。下面的 PowerShell 例子只改变当前窗口的 JDK，路径按本机调整。通过 IDE 环境变量或外部配置覆盖本地数据库、Redis 等连接信息，避免提交凭据。
 
 ```powershell
 $env:JAVA_HOME = 'D:\develop\jdk17'
@@ -115,11 +115,11 @@ mvn -pl yudao-server -am package -DskipTests
 java -jar yudao-server/target/yudao-server.jar --spring.profiles.active=local
 ```
 
-3. 在两个独立窗口进入各自前端仓库，先检查 `node -v`、`pnpm -v`。在干净工作区用下面的命令重新建立依赖链接。若发现老目录复制过来的 `node_modules`，保留原目录备份或用新工作区，避免在多人改动上直接清理。
+3. 在两个独立窗口进入各自前端目录，先检查 `node -v`、`pnpm -v`。在干净工作区用下面的命令重新建立依赖链接。若发现老目录复制过来的 `node_modules`，保留原目录备份或用新工作区，避免在多人改动上直接清理。
 
-| 仓库 | 本地开发 | 提交前建议验证 |
+| 目录 | 本地开发 | 提交前建议验证 |
 | --- | --- | --- |
-| PC · pnpm 10.28.0 | `pnpm install --frozen-lockfile` → `pnpm dev`。80 被占用时可用 `pnpm dev --port 5173` | `pnpm ts:check`、`pnpm lint`、`pnpm build:local`。部署构建为 `pnpm build:prod` |
+| PC · pnpm 10.28.0 | `pnpm install --frozen-lockfile` → `pnpm dev`。80 被占用时可用 `pnpm dev --port 5173` | `pnpm build:local`、`pnpm ts:check`、`pnpm lint`。部署构建为 `pnpm build:prod` |
 | 移动 · pnpm 10.10.0 | `pnpm install --frozen-lockfile` → `pnpm dev` 跑 H5，或 `pnpm dev:mp` 跑微信，或 `pnpm dev:app` 跑 App | `pnpm type-check`、`pnpm lint`、`pnpm build:h5`。涉及微信再跑 `pnpm build:mp` 并真机验证 |
 | Java | IDE 可直接启动 `YudaoServerApplication` | `mvn -pl yudao-module-system -am test`，按实际改动替换模块。启动步骤的 `-DskipTests` 不计作测试通过 |
 

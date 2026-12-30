@@ -10,19 +10,12 @@ import mpEcharts from '../lime-echart/echarts'
 // #ifndef MP-WEIXIN
 import * as echarts from 'echarts/core'
 import {
-  BarChart,
-  FunnelChart,
   GaugeChart,
-  LineChart,
   PieChart,
 } from 'echarts/charts'
 import {
-  DatasetComponent,
-  GridComponent,
   LegendComponent,
-  TitleComponent,
   TooltipComponent,
-  TransformComponent,
 } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 // #endif
@@ -48,18 +41,11 @@ const emit = defineEmits<{
 
 // #ifndef MP-WEIXIN
 echarts.use([
-  BarChart,
-  FunnelChart,
   GaugeChart,
-  LineChart,
   PieChart,
   CanvasRenderer,
-  DatasetComponent,
-  GridComponent,
   LegendComponent,
-  TitleComponent,
   TooltipComponent,
-  TransformComponent,
 ])
 // #endif
 

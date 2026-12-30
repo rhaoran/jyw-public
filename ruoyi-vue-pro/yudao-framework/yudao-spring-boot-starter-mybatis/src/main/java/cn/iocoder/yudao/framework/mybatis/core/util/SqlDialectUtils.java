@@ -343,7 +343,7 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按指定方言生成 yyyyMM 字符串，供 CRM 按月统计使用。
+     * 按指定方言生成 yyyyMM 字符串，用于按月统计。
      *
      * @param dialect 已识别的数据库方言
      * @param column 代码中固定的安全列名
@@ -552,7 +552,7 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按指定方言提取年份，供 CRM 业绩目标筛选使用。
+     * 按指定方言提取年份，用于按年筛选。
      *
      * @param dialect 已识别的数据库方言
      * @param column 代码中固定的安全列名

@@ -39,14 +39,14 @@ yudao-ui-admin-uniapp/
 
 | 顺序 | 维护者要修改或核对的地方 | 验收证据 |
 | --- | --- | --- |
-| 1 · 固定版本 | 核实三个工作区的裁剪结果，把现有 [AdminMenuScope](../../yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/service/permission/AdminMenuScope.java) 及其[测试](../../yudao-module-system/src/test/java/cn/iocoder/yudao/module/system/service/permission/AdminMenuScopeTest.java) 纳入基线。登记三个提交号 | 其他成员能从一致的基线启动，既有公告和权限测试通过 |
+| 1 · 固定版本 | 记录三端共同的基线提交，核对 AdminMenuScope 和对应测试 | 其他成员能从同一版本启动，公告和权限测试通过 |
 | 2 · 服务装配 | 新增子 POM、根 `modules` 和服务依赖，参照 `yudao-server/pom.xml` 为业务模块显式声明版本。聚合和运行时依赖都要有 | 启动后 API 文档能查到第一条业务接口 |
 | 3 · 后端菜单 | `system_menu` 建目录 `/jyw`，子菜单路径 `asset`，组件 `jyw/asset/index`、组件名 `JywAsset`，权限 `jyw:asset:query`。写入授权角色及租户套餐适用范围。将 `/jyw` 加入 `AdminMenuScope.ROOT_PATHS` | [AuthController](../../yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/controller/admin/auth/AuthController.java) 的权限信息和 [MenuController](../../yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/controller/admin/permission/MenuController.java) 的菜单列表都经过该过滤。测授权分支、按钮、未授权、孤儿节点和错误根路径 |
 | 4 · PC 路由 | `src/store/modules/permission.ts` 当前只接收 `/system`、`/infra`。新增 `/jyw`，按约定保留过滤。`src/views/home/index.vue` 如需快捷入口，也要补齐判断、名称和图标，避免走“基础设施”分支 | 从授权菜单进入，刷新不丢路由，未授权账号无菜单且直调接口被拒。业务菜单不重复注册同路径静态路由 |
-| 5 · 移动入口 | `vite.config.ts` 添加 `src/pages-jyw` 分包，页面 `definePage`，菜单模块声明 `key=jyw`、权限和 `/pages-jyw/asset/index`。`src/menu/index.ts` 的 `VISIBLE_MENU_GROUP_KEYS` 增加 `jyw` | 重启编译。`src/pages/index/index.ts` 会用 `useAccess` 过滤，测试工作台、搜索、收藏与直接跳转。现有 `tabbar/config.ts` 仍有审批入口并请求 `/bpm/task/todo-page`，本次后端未装配 BPM，另行决定隐藏或恢复 |
+| 5 · 移动入口 | 在 `vite.config.ts` 添加 `src/pages-jyw` 分包。页面使用 `definePage`。菜单声明 `key=jyw`、权限和 `/pages-jyw/asset/index`，在 `src/menu/index.ts` 显式导入该模块并加入 `menuGroups` | 重新编译，检查工作台、搜索、收藏和直接跳转。确认登录和权限过滤生效 |
 | 6 · 联调放行 | 刷新登录态和菜单缓存，检查租户、角色、门店、文件权限，再为试点角色开放 | 一条测试素材在两端可查，另一租户无法获取列表、详情、预览或推送 |
 
-**常见误判**。移动端的 `src/api/ai/video/index.ts` 已调用 `/ai/video/generate`，但本次服务没有对应 AI 模块，PC 也没有 `src/views/ai`。可以借鉴页面交互，接入时需要新契约。保留的 `livekit-client` 和 IM/RTC 代码也不能证明已取得抖音数据权限。
+视频生成和直播接入需要新的前后端契约。平台权限、回调和数据范围以实际授权及联调结果为准。
 
 ## 2. 把导图转成可独立交付的任务
 

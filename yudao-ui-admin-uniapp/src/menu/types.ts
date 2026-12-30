@@ -31,8 +31,3 @@ export interface MenuGroupConfig {
 export interface MenuModule extends MenuGroupConfig {
   order: number // 分组排序，升序排列，汇总时去掉
 }
-
-/** 菜单模块文件 */
-export interface MenuModuleType {
-  default: MenuModule
-}

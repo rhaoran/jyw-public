@@ -21,10 +21,10 @@
       </node>
       <node ID="ID_JYW_14" TEXT="yudao-ui-admin-uniapp · 移动管理端" STYLE="fork" FOLDED="true">
         <node ID="ID_JYW_15" TEXT="H5 / 微信小程序 / App" STYLE="fork"/>
-        <node ID="ID_JYW_16" TEXT="src/pages 主包与 21 个分包" STYLE="fork"/>
+        <node ID="ID_JYW_16" TEXT="src/pages 主包与 4 个分包" STYLE="fork"/>
         <node ID="ID_JYW_17" TEXT="src/api → src/http" STYLE="fork"/>
         <node ID="ID_JYW_18" TEXT="src/menu/index.ts · 仅开放 system 与 infra" STYLE="fork"/>
-        <node ID="ID_JYW_19" TEXT="保留 AI 页面，Java 未装配其后台" STYLE="fork"/>
+        <node ID="ID_JYW_19" TEXT="统计分包保留 Redis 监控和图表组件" STYLE="fork"/>
       </node>
       <node ID="ID_JYW_20" TEXT="两端统一调用 /admin-api" STYLE="fork" FOLDED="true">
         <node ID="ID_JYW_21" TEXT="Bearer 登录令牌和 tenant-id" STYLE="fork"/>
@@ -57,8 +57,8 @@
         <node ID="ID_JYW_42" TEXT="pnpm type-check / pnpm lint / 按目标平台构建" STYLE="fork"/>
       </node>
       <node ID="ID_JYW_43" TEXT="启动前核对" STYLE="fork" FOLDED="true">
-        <node ID="ID_JYW_44" TEXT="三仓未提交改动需统一基线" STYLE="fork"/>
-        <node ID="ID_JYW_45" TEXT="当前 Maven 默认 Java 8，Node 20.15 低于 PC 要求" STYLE="fork"/>
+        <node ID="ID_JYW_44" TEXT="三端共用同一仓库和版本基线" STYLE="fork"/>
+        <node ID="ID_JYW_45" TEXT="Java 使用 JDK 17，前端核对项目要求的 Node 和 pnpm 版本" STYLE="fork"/>
         <node ID="ID_JYW_46" TEXT="补齐 Maven 依赖，按各仓锁文件重建前端依赖" STYLE="fork"/>
         <node ID="ID_JYW_47" TEXT="确认目标地址，真机不能用 localhost 连接开发电脑" STYLE="fork"/>
         <node ID="ID_JYW_48" TEXT="初始化 SQL 含删表操作，只用于新空库" STYLE="fork"/>

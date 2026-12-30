@@ -20,14 +20,6 @@ public interface NotifyMessageSendApi {
     Long sendSingleMessageToAdmin(@Valid NotifySendSingleToUserReqDTO reqDTO);
 
     /**
-     * 发送单条站内信给 Member 用户
-     *
-     * @param reqDTO 发送请求
-     * @return 站内信编号；模板关闭时不发送，返回 null
-     */
-    Long sendSingleMessageToMember(@Valid NotifySendSingleToUserReqDTO reqDTO);
-
-    /**
      * 校验站内信模版存在且启用
      *
      * @param code 模版编码

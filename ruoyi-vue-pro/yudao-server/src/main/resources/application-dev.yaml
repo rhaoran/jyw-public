@@ -4,11 +4,6 @@ server:
 --- #################### 数据库相关配置 ####################
 
 spring:
-  autoconfigure:
-    # noinspection SpringBootApplicationYaml
-    exclude:
-      - org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration # 禁用 AI 模块的 Qdrant，手动创建
-      - org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration # 禁用 AI 模块的 Milvus，手动创建
   # 数据源配置项
   datasource:
     druid: # Druid 【监控】相关的全局配置
@@ -55,36 +50,6 @@ spring:
           url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # MySQL Connector/J 8.X 连接的示例
           username: ${JYW_DB_SLAVE_USER:${JYW_DB_USER:root}}
           password: ${JYW_DB_SLAVE_PASSWORD:${JYW_DB_PASSWORD}}
-#        tdengine: # IoT 数据库（需要 IoT 物联网，且 yudao.iot.storage.type 为 tdengine 再开启噢！）
-#          lazy: true # 开启懒加载，保证启动速度
-#          url: jdbc:TAOS-WS://127.0.0.1:6041/ruoyi_vue_pro?varcharAsString=true&enableAutoReconnect=true # 参见：https://t.zsxq.com/qaX9c，开启 TDengine WebSocket 自动重连
-#          driver-class-name: com.taosdata.jdbc.ws.WebSocketDriver
-#          username: root
-#          password: ${JYW_PASSWORD:}
-#          druid:
-#            validation-query: SELECT SERVER_STATUS() # TDengine 数据源的有效性检查 SQL
-#            pool-prepared-statements: false # 避免回收 STMT2 语句时调用 clearParameters()，参见 https://t.zsxq.com/9cIK0
-#            max-pool-prepared-statement-per-connection-size: 0 # 覆盖全局语句缓存数量，避免重新开启缓存
-#        iotdb: # IoT 数据库（需要 IoT 物联网，且 yudao.iot.storage.type 为 iotdb 再开启噢！）
-#          lazy: true # 开启懒加载，保证启动速度
-#          type: com.zaxxer.hikari.HikariDataSource # IoTDB 不使用 Druid 连接池
-#          url: jdbc:iotdb://127.0.0.1:6667/ruoyi_vue_pro?sql_dialect=table # 表模型；数据库需要预先创建，且时间精度为 ms
-#          driver-class-name: org.apache.iotdb.jdbc.IoTDBDriver
-#          username: root
-#          password: ${JYW_PASSWORD:}
-#          hikari:
-#            maximum-pool-size: 8
-#            connection-test-query: SELECT 1 # IoTDB 数据源的有效性检查 SQL
-#        questdb: # IoT 数据库（需要 IoT 物联网，且 yudao.iot.storage.type 为 questdb 再开启噢！）
-#          lazy: true # 开启懒加载，保证启动速度
-#          type: com.zaxxer.hikari.HikariDataSource # QuestDB 不使用 Druid 连接池，避免 SQL 解析
-#          url: jdbc:postgresql://127.0.0.1:8812/qdb?sslmode=disable # PGWire；库名会被忽略，每个环境使用独立实例
-#          driver-class-name: org.postgresql.Driver
-#          username: admin # 对应 QuestDB server.conf 的 pg.user
-#          password: ${JYW_PASSWORD:}
-#          hikari:
-#            maximum-pool-size: 4
-#            connection-test-query: SELECT 1 # QuestDB 数据源的有效性检查 SQL
 
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
@@ -201,10 +166,6 @@ wx: # 参见 https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-sta
 
 # 芋道配置项，设置当前项目所有自定义的配置
 yudao:
-  pay:
-    order-notify-url: http://yunai.natapp1.cc/admin-api/pay/notify/order # 支付渠道的【支付】回调地址
-    refund-notify-url: http://yunai.natapp1.cc/admin-api/pay/notify/refund # 支付渠道的【退款】回调地址
-    transfer-notify-url: https://yunai.natapp1.cc/admin-api/pay/notify/transfer # 支付渠道的【转账】回调地址
   demo: false # 开启演示模式
   tencent-lbs-key: ${JYW_TENCENT_LBS_KEY:} # QQ 地图的密钥 https://lbs.qq.com/service/staticV2/staticGuide/staticDoc
 

@@ -31,13 +31,6 @@ public class MailSendApiImpl implements MailSendApi {
     }
 
     @Override
-    public Long sendSingleMailToMember(MailSendSingleToUserReqDTO reqDTO) {
-        return mailSendService.sendSingleMailToMember(reqDTO.getUserId(),
-                reqDTO.getToMails(), reqDTO.getCcMails(), reqDTO.getBccMails(),
-                reqDTO.getTemplateCode(), reqDTO.getTemplateParams(), reqDTO.getAttachments());
-    }
-
-    @Override
     public void validateMailTemplateEnabled(String code) {
         mailTemplateService.validateMailTemplateEnabled(code);
     }

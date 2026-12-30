@@ -12,7 +12,7 @@ import lombok.Data;
 @Data
 public class SocialClientPageReqVO extends PageParam {
 
-    @Schema(description = "应用名", example = "yudao商城")
+    @Schema(description = "应用名", example = "管理后台")
     private String name;
 
     @Schema(description = "社交平台的类型，参见 SocialTypeEnum 枚举", example = "31")

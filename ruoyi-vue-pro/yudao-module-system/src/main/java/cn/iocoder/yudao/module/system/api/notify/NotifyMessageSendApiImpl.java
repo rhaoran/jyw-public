@@ -28,12 +28,6 @@ public class NotifyMessageSendApiImpl implements NotifyMessageSendApi {
     }
 
     @Override
-    public Long sendSingleMessageToMember(NotifySendSingleToUserReqDTO reqDTO) {
-        return notifySendService.sendSingleNotifyToMember(reqDTO.getUserId(),
-                reqDTO.getTemplateCode(), reqDTO.getTemplateParams());
-    }
-
-    @Override
     public void validateNotifyTemplateEnabled(String code) {
         notifyTemplateService.validateNotifyTemplateEnabled(code);
     }

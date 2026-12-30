@@ -8,7 +8,6 @@ export const CommonStatusEnum = {
 
 /** 全局用户类型枚举 */
 export const UserTypeEnum = {
-  MEMBER: 1, // 会员
   ADMIN: 2, // 管理员
 }
 

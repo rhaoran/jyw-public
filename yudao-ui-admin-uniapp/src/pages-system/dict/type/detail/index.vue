@@ -88,7 +88,7 @@ async function handleDelete() {
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('system:dict-type:reload')
-    void dictStore.refreshDictCache() // 同步字典缓存，供 BPM 表单等页面使用最新字典
+    void dictStore.refreshDictCache() // 同步字典缓存
     delay(handleBack)
   } finally {
     deleting.value = false

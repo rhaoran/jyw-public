@@ -13,7 +13,6 @@ import cn.iocoder.yudao.module.system.dal.dataobject.sms.SmsTemplateDO;
 import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
 import cn.iocoder.yudao.module.system.mq.message.sms.SmsSendMessage;
 import cn.iocoder.yudao.module.system.mq.producer.sms.SmsProducer;
-import cn.iocoder.yudao.module.system.service.member.MemberService;
 import cn.iocoder.yudao.module.system.service.user.AdminUserService;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.Assertions;
@@ -41,8 +40,6 @@ public class SmsSendServiceImplTest extends BaseMockitoUnitTest {
 
     @Mock
     private AdminUserService adminUserService;
-    @Mock
-    private MemberService memberService;
     @Mock
     private SmsChannelService smsChannelService;
     @Mock
@@ -91,15 +88,13 @@ public class SmsSendServiceImplTest extends BaseMockitoUnitTest {
     }
 
     @Test
-    public void testSendSingleSmsToMember() {
+    public void testSendSingleSmsToAdmin_explicitMobile() {
         // 准备参数
         Long userId = randomLongId();
         String templateCode = randomString();
         Map<String, Object> templateParams = MapUtil.<String, Object>builder().put("code", "1234")
                 .put("op", "login").build();
-        // mock 方法（memberService）
         String mobile = "15601691300";
-        when(memberService.getMemberUserMobile(eq(userId))).thenReturn(mobile);
         // mock 方法（smsTemplateService）
         SmsTemplateDO template = randomPojo(SmsTemplateDO.class, o -> {
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
@@ -115,11 +110,11 @@ public class SmsSendServiceImplTest extends BaseMockitoUnitTest {
         when(smsChannelService.getSmsChannel(eq(template.getChannelId()))).thenReturn(smsChannel);
         // mock 方法（smsLogService）
         Long smsLogId = randomLongId();
-        when(smsLogService.createSmsLog(eq(mobile), eq(userId), eq(UserTypeEnum.MEMBER.getValue()), eq(Boolean.TRUE), eq(template),
+        when(smsLogService.createSmsLog(eq(mobile), eq(userId), eq(UserTypeEnum.ADMIN.getValue()), eq(Boolean.TRUE), eq(template),
                 eq(content), eq(templateParams))).thenReturn(smsLogId);
 
         // 调用
-        Long resultSmsLogId = smsSendService.sendSingleSmsToMember(null, userId, templateCode, templateParams);
+        Long resultSmsLogId = smsSendService.sendSingleSmsToAdmin(mobile, userId, templateCode, templateParams);
         // 断言
         assertEquals(smsLogId, resultSmsLogId);
         // 断言：调用

@@ -46,7 +46,7 @@ export interface NotifyTemplateSimpleRespVO {
 /** 站内信模板的发送 Request VO */
 export interface NotifyTemplateSendReqVO {
   userId: number // 用户编号
-  userType: number // 用户类型，参见 UserTypeEnum 枚举
+  userType: number // 仅支持后台用户（UserTypeEnum.ADMIN）
   templateCode: string // 模板编码
   templateParams?: Record<string, any> // 模板参数
 }

@@ -56,7 +56,6 @@ export default defineManifestConfig({
     },
     /* 模块配置 */
     modules: {
-      Geolocation: {},
       Barcode: {},
     },
     /* 应用发布信息 */
@@ -71,40 +70,21 @@ export default defineManifestConfig({
           '<uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS"/>',
           '<uses-permission android:name="android.permission.VIBRATE"/>',
           '<uses-permission android:name="android.permission.READ_LOGS"/>',
-          '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>',
-          '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>',
-          '<uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>',
           '<uses-feature android:name="android.hardware.camera.autofocus"/>',
           '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>',
           '<uses-permission android:name="android.permission.CAMERA"/>',
           '<uses-permission android:name="android.permission.GET_ACCOUNTS"/>',
           '<uses-permission android:name="android.permission.READ_PHONE_STATE"/>',
-          '<uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>',
           '<uses-permission android:name="android.permission.WAKE_LOCK"/>',
           '<uses-permission android:name="android.permission.FLASHLIGHT"/>',
           '<uses-feature android:name="android.hardware.camera"/>',
           '<uses-permission android:name="android.permission.WRITE_SETTINGS"/>',
-          '<uses-permission android:name="android.permission.RECORD_AUDIO"/>',
-          '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>',
         ],
       },
       /* ios打包配置 */
       ios: {
         privacyDescription: {
-          NSLocationWhenInUseUsageDescription: '用于员工考勤定位及获取当前 WiFi 信息',
-          NSMicrophoneUsageDescription: '用于发送 IM 语音消息及语音、视频通话',
-          NSCameraUsageDescription: '用于拍摄聊天图片及 IM 视频通话',
-        },
-        capabilities: {
-          entitlements: {
-            'com.apple.developer.networking.wifi-info': true,
-          },
-        },
-      },
-      /* SDK配置 */
-      sdkConfigs: {
-        geolocation: {
-          system: {},
+          NSCameraUsageDescription: '用于扫码登录和拍照上传',
         },
       },
       /* 图标配置 */
@@ -147,12 +127,6 @@ export default defineManifestConfig({
   /* 小程序特有相关 */
   'mp-weixin': {
     appid: VITE_WX_APPID,
-    permission: {
-      'scope.userLocation': {
-        desc: '用于员工考勤定位打卡',
-      },
-    },
-    requiredPrivateInfos: ['getLocation'],
     setting: {
       urlCheck: false,
       // 是否启用 ES6 转 ES5

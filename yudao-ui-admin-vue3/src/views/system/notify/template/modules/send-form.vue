@@ -4,8 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { NotifyTemplateSendReqVO } from '@/api/system/notify/template'
 
 import { getNotifyTemplate, sendNotify } from '@/api/system/notify/template'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { UserTypeEnum } from '@/utils/constants'
 import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'SystemNotifyTemplateSendForm' })
@@ -24,7 +23,7 @@ const formData = ref<
   content: '',
   params: [],
   userId: undefined,
-  userType: 1,
+  userType: UserTypeEnum.ADMIN,
   templateCode: '',
   templateParams: {}
 })
@@ -89,7 +88,7 @@ function resetForm() {
     content: '',
     params: [],
     userId: undefined,
-    userType: 1,
+    userType: UserTypeEnum.ADMIN,
     templateCode: '',
     templateParams: {}
   }
@@ -112,21 +111,7 @@ defineExpose({ open })
       <ElFormItem label="模板内容" prop="content">
         <ElInput v-model="formData.content" placeholder="请输入模板内容" readonly type="textarea" />
       </ElFormItem>
-      <ElFormItem label="用户类型" prop="userType">
-        <ElRadioGroup v-model="formData.userType">
-          <ElRadio
-            v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </ElRadio>
-        </ElRadioGroup>
-      </ElFormItem>
-      <ElFormItem v-show="formData.userType === 1" label="接收人ID" prop="userId">
-        <ElInput v-model="formData.userId" style="width: 160px" />
-      </ElFormItem>
-      <ElFormItem v-if="formData.userType === 2" label="接收人" prop="userId">
+      <ElFormItem label="接收人" prop="userId">
         <UserSelect v-model="formData.userId" :clearable="false" placeholder="请选择接收人" />
       </ElFormItem>
       <ElFormItem

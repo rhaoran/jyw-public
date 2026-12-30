@@ -89,7 +89,7 @@ async function handleSubmit() {
     }
     // 通知列表刷新并返回
     uni.$emit('system:dict-type:reload')
-    void dictStore.refreshDictCache() // 同步字典缓存，供 BPM 表单等页面使用最新字典
+    void dictStore.refreshDictCache() // 同步字典缓存
     delay(handleBack)
   } finally {
     formLoading.value = false

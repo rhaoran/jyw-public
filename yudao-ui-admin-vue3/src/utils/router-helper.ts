@@ -221,7 +221,7 @@ export const generateRoute = (routes: AppCustomRouteRecordRaw[]): AppRouteRecord
       if (route.children) {
         data.children = generateRoute(route.children)
         // Vue Router 要求路由 name 全局唯一；后端菜单可能生成父子同名。
-        // 父级只有一个同名默认页时才折叠；存在兄弟节点时必须保留子菜单，例如商城装修下的装修模板。
+        // 父级只有一个同名默认页时才折叠；存在兄弟节点时必须保留子菜单。
         const sameNameChild = findDescendantRouteByName(data.children, data.name)
         if (sameNameChild) {
           data.name = `${data.name}Parent`

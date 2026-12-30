@@ -76,7 +76,7 @@ public class FileServiceImpl implements FileService {
     ));
 
     /**
-     * 允许上传的二进制文件后缀，例如说 IoT OTA 固件的 .bin
+     * 允许上传的二进制文件后缀，例如 .bin
      *
      * 为什么不直接放行 application/octet-stream？它也是所有未知后缀、未知内容的识别结果，放行后等于不限制类型。
      * 所以只放行这里的后缀，并且上传内容也必须识别为 application/octet-stream（不能是可执行文件、脚本、HTML 等）

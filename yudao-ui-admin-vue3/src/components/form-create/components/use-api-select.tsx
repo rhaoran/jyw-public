@@ -7,8 +7,6 @@ import { getCurrentUserId } from '@/utils/auth'
 /**
  * 获得接口选择器的选项：请求配置的接口，并解析为 { label, value } 列表
  *
- * 流程打印也使用它，把接口选择器的值转换为选项名称
- *
  * @param props 接口选择器的配置，例如 url、method、data、parseFunc、labelField、valueField 等
  * @param query 远程搜索时输入的值
  */

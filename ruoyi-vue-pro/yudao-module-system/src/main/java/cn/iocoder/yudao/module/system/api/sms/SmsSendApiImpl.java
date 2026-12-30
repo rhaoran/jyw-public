@@ -30,12 +30,6 @@ public class SmsSendApiImpl implements SmsSendApi {
     }
 
     @Override
-    public Long sendSingleSmsToMember(SmsSendSingleToUserReqDTO reqDTO) {
-        return smsSendService.sendSingleSmsToMember(reqDTO.getMobile(), reqDTO.getUserId(),
-                reqDTO.getTemplateCode(), reqDTO.getTemplateParams());
-    }
-
-    @Override
     public void validateSmsTemplateEnabled(String code) {
         smsTemplateService.validateSmsTemplateEnabled(code);
     }

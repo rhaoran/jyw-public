@@ -292,7 +292,7 @@ function checkQuartzValue(text: string, type: number, noSpec: boolean[]) {
 /**
  * 按 Quartz 2.5.2 CronExpression.isValidExpression 校验 CRON 表达式
  *
- * 用于提交给后端 Quartz 调度的表达式（如 IoT 定时触发）；CronUtils.validate 仍是 parse / 描述使用的宽松格式检查
+ * 用于提交给后端 Quartz 调度的表达式；CronUtils.validate 仍是 parse / 描述使用的宽松格式检查
  */
 export function isValidQuartzCron(expression: string): boolean {
   const noSpec: boolean[] = []

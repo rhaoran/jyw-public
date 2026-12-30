@@ -8,9 +8,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { sendNotify } from '@/api/system/notify/template'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE, UserTypeEnum } from '@/utils/constants'
-import { parseId } from '@/utils/id'
+import { UserTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -36,12 +34,10 @@ const visible = computed({
 const sendLoading = ref(false)
 const sendFormData = ref({
   content: '',
-  userType: UserTypeEnum.MEMBER,
-  userId: undefined as number | string | undefined,
+  userId: undefined as number | undefined,
   templateParams: {} as Record<string, string>,
 })
 const sendFormSchema = createFormSchema(() => ({
-  userType: [{ required: true, message: '用户类型不能为空' }],
   userId: [{ required: true, message: '接收人不能为空' }],
   ...Object.fromEntries(
     (props.template?.params || []).map(param => [
@@ -51,18 +47,11 @@ const sendFormSchema = createFormSchema(() => ({
   ),
 }))
 const sendFormRef = ref<FormInstance>()
-const adminUserId = computed<number | undefined>({
-  get: () => parseId(sendFormData.value.userId) as number,
-  set: (value) => {
-    sendFormData.value.userId = value
-  },
-}) // 管理员接收人编号，供用户选择器双向绑定
 
 /** 重置发送表单 */
 function initSendForm() {
   sendFormData.value = {
     content: props.template?.content || '',
-    userType: UserTypeEnum.MEMBER,
     userId: undefined,
     templateParams: {},
   }
@@ -77,15 +66,15 @@ function initSendForm() {
 async function handleSendSubmit() {
   // 校验表单
   const { valid } = await sendFormRef.value.validate()
-  if (!valid) {
+  if (!valid || sendFormData.value.userId == null) {
     return
   }
   sendLoading.value = true
   try {
     // 提交请求
     await sendNotify({
-      userId: parseId(sendFormData.value.userId) as number,
-      userType: sendFormData.value.userType,
+      userId: sendFormData.value.userId,
+      userType: UserTypeEnum.ADMIN,
       templateCode: props.template?.code || '',
       templateParams: sendFormData.value.templateParams,
     })
@@ -131,30 +120,8 @@ watch(
                   :rows="3"
                 />
               </wd-form-item>
-              <!-- 用户类型 -->
-              <wd-form-item title="用户类型" title-width="180rpx" prop="userType" center>
-                <wd-radio-group v-model="sendFormData.userType" type="button">
-                  <wd-radio
-                    v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
-                    :key="dict.value"
-                    :value="dict.value"
-                  >
-                    {{ dict.label }}
-                  </wd-radio>
-                </wd-radio-group>
-              </wd-form-item>
-              <!-- 会员用户：输入用户编号 -->
-              <wd-form-item v-if="sendFormData.userType === UserTypeEnum.MEMBER" title="接收人 ID" title-width="180rpx" prop="userId">
-                <wd-input
-                  v-model="sendFormData.userId"
-                  clearable
-                  placeholder="请输入用户编号"
-                />
-              </wd-form-item>
-              <!-- 管理员用户：选择用户 -->
               <UserFormPicker
-                v-if="sendFormData.userType !== UserTypeEnum.MEMBER"
-                v-model="adminUserId"
+                v-model="sendFormData.userId"
                 label="接收人"
                 label-width="180rpx"
                 prop="userId"

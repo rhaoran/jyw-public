@@ -149,7 +149,7 @@ function setDefaultValue() {
     return
   }
 
-  // 已有预设值则保留（优先级高于默认当前部门）：用于审批回显时保留发起人填写的真实值
+  // 已有预设值则保留（优先级高于默认当前部门），回显表单时保留已选部门
   if (hasValidPresetValue()) {
     return
   }

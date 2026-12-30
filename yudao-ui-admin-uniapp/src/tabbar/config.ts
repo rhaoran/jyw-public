@@ -28,7 +28,7 @@ export const nativeTabbarList: NativeTabBarItem[] = [
   {
     iconPath: 'static/tabbar/personal.png',
     selectedIconPath: 'static/tabbar/personalHL.png',
-    pagePath: 'pages/user/index', // edit by 芋艿：原 me 被删除，改为 user 避免 IDE linter 报错
+    pagePath: 'pages/user/index',
     text: '个人',
   },
 ]
@@ -46,7 +46,7 @@ export const customTabbarList: CustomTabBarItem[] = [
   //   // badge: 'dot',
   // },
   // {
-  //   pagePath: 'pages/me/me',
+  //   pagePath: 'pages/user/index',
   //   text: '我的',
   //   // 1）在fg-tabbar.vue页面上引入一下并注释掉（见tabbar/index.vue代码第2行）
   //   // 2）配置到 unocss.config.ts 的 safelist 中
@@ -85,12 +85,6 @@ export const customTabbarList: CustomTabBarItem[] = [
     pagePath: 'pages/index/index',
     iconType: 'unocss',
     icon: 'i-carbon-home',
-  },
-  {
-    text: '审批',
-    pagePath: 'pages/bpm/index',
-    iconType: 'unocss',
-    icon: 'i-carbon-document',
   },
   {
     text: '通讯录',
